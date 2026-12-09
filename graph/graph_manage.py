@@ -2,7 +2,7 @@
 from typing import TypedDict, Annotated, List
 import operator
 
-from langchain_fireworks import ChatFireworks
+from langchain_openrouter import ChatOpenRouter
 from langchain_core.messages import BaseMessage
 from langgraph.graph import StateGraph, START, END
 from langgraph.checkpoint.memory import InMemorySaver
@@ -37,26 +37,17 @@ class AgentState(TypedDict):
 
 def crear_grafo():
 
-    # Modelo para el supervisor: instruct, sin reasoning
-    model_supervisor = ChatFireworks(
-        model="accounts/fireworks/models/llama-v3p3-70b-instruct",
+    model = ChatOpenRouter(
+        model="meta/muse-ember-1.1:free",
         temperature=0,
-
-    )
-
-    # Modelo para los agentes especializados
-    model_agentes = ChatFireworks(
-        model="accounts/fireworks/models/qwen3-8b",
-        temperature=0,
-
     )
 
     # Instanciamos los nodos
-    supervisor_node = crear_supervisor(model_supervisor)
-    rag_node        = crear_rag_agent(model_agentes)
-    math_node       = crear_math_agent(model_agentes)
-    web_node        = crear_web_agent(model_agentes)
-    file_node       = crear_file_agent(model_agentes)
+    supervisor_node = crear_supervisor(model)
+    rag_node        = crear_rag_agent(model)
+    math_node       = crear_math_agent(model)
+    web_node        = crear_web_agent(model)
+    file_node       = crear_file_agent(model)
 
     # Creamos el grafo con nuestro estado
     grafo = StateGraph(AgentState)
