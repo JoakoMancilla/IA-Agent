@@ -11,7 +11,7 @@
 | Orquestación | LangGraph (`StateGraph`, `InMemorySaver`) | [`graph/graph_manage.py`](../graph/graph_manage.py) |
 | Framework / Tools | LangChain (`create_agent`, `@tool`) | `agent/*.py`, `tools/*.py` |
 | Proveedor LLM | OpenRouter (`ChatOpenRouter`, `meta/muse-ember-1.1:free`) | [`graph/graph_manage.py`](../graph/graph_manage.py) |
-| RAG / Vector Store | PostgreSQL 16 + `pgvector` *(desactivado temporalmente)* | [`RAG/manage_rag.py`](../RAG/manage_rag.py) |
+| RAG / Vector Store | PostgreSQL 16 + `pgvector` + OpenRouter Embeddings (`nvidia/nemotron-3.5-embed-1b:free`) | [`RAG/manage_rag.py`](../RAG/manage_rag.py) |
 | Observabilidad / Prompts | Langfuse (opcional, con fallback a prompts locales) | [`agent/__init__.py`](../agent/__init__.py) |
 | Interfaz CLI | Rich (TrueColor, spinner en hilo, live panel) | [`main.py`](../main.py) |
 | Infraestructura | Docker + Docker Compose | [`Dockerfile`](../Dockerfile), [`docker-compose.yml`](../docker-compose.yml) |
@@ -29,11 +29,11 @@ flowchart TD
     R --> M["math_agent (promedio_de_notas)"]
     R --> W["web_agent (fetch_url)"]
     R --> F["file_agent (listar / leer / explorar)"]
-    R -. "desactivado temporalmente" .-> G["rag_agent (consultar_documentos)"]
+    R --> G["rag_agent (indexar / consultar)"]
     M --> S
     W --> S
     F --> S
-    G -.-> S
+    G --> S
     S -->|"1 agente: bypass directo"| U
     S -->|"2+ agentes: síntesis con <data>"| U
 ```
@@ -67,7 +67,7 @@ Implementado en [`agent/supervisor.py`](../agent/supervisor.py):
 | **Math Agent** | [`agent/math_agent.py`](../agent/math_agent.py) | `promedio_de_notas` ([`tools/math_tools.py`](../tools/math_tools.py)) | Activo | Cálculo de promedios numéricos. |
 | **Web Agent** | [`agent/web_agent.py`](../agent/web_agent.py) | `fetch_url` ([`tools/web_tools.py`](../tools/web_tools.py)) | Activo | `requests` + `BeautifulSoup`, texto limpio truncado a 4000 caracteres. |
 | **File Agent** | [`agent/file_agent.py`](../agent/file_agent.py) | `listar_archivos`, `leer_archivo`, `explorar_directorio` ([`tools/file_tools.py`](../tools/file_tools.py)) | Activo | Sandbox anti *path traversal*, whitelist de extensiones de texto y hook `_pedir_confirmacion` para HITL. |
-| **RAG Agent** | [`agent/rag_agent.py`](../agent/rag_agent.py) | `consultar_documentos` ([`tools/rag_tool.py`](../tools/rag_tool.py)) | En pausa | Desconectado temporalmente para operar solo con `OPENROUTER_API_KEY`. |
+| **RAG Agent** | [`agent/rag_agent.py`](../agent/rag_agent.py) | `indexar_documento`, `consultar_documentos` ([`tools/rag_tool.py`](../tools/rag_tool.py)) | Activo | Embeddings vía OpenRouter (`nvidia/nemotron-3.5-embed-1b:free`) sobre `pgvector`; acepta rutas dentro de `workspace/` por chat. |
 
 ---
 
