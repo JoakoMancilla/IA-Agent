@@ -9,6 +9,7 @@ from rich.live import Live
 import threading
 import time
 import os
+import sys
 
 # ── CONFIG ────────────────────────────────────────────────────────────────────
 console = Console()
@@ -19,10 +20,7 @@ COLOR_MAIN = "#601EF8"
 COLOR_BG   = "#f6f5fd"
 COLOR_DIM  = "#6d6a85"
 
-RUTAS = [
-    #"C:/Joaquin/1.Academico/Certificados",
-    "docs/CV_JoaquinMancilla_2026_Febrero.pdf"
-]
+RUTAS = sys.argv[1:] or ["workspace"]
 
 # ── UI ────────────────────────────────────────────────────────────────────────
 def mostrar_header():
@@ -92,7 +90,7 @@ def ejecutar_indexacion():
 
     def worker():
         try:
-            from manage_rag import inicializar_rag
+            from RAG.manage_rag import inicializar_rag
             inicializar_rag(RUTAS)
         except Exception as e:
             result["err"] = e

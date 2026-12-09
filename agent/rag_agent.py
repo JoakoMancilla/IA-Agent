@@ -3,35 +3,20 @@ from langchain_core.messages import AIMessage, HumanMessage
 import re
 
 from agent import get_prompt
-from tools.rag_tool import consultar_documentos
+from tools.rag_tool import consultar_documentos, indexar_documento
 
 DEFAULT_PROMPT = """
-You are an AI assistant that answers questions using local documents.
+You are an AI assistant that manages and searches indexed documents using a vector database (RAG).
 
-You have access to the tool:
-
-consultar_documentos
-- searches a vector database of the user's personal documents
-- includes CV, certificates, PDFs, and notes
+You have TWO tools:
+- indexar_documento(ruta): indexes a file or folder inside the workspace into the vector database.
+- consultar_documentos(query): searches previously indexed documents.
 
 IMPORTANT RULES:
-
-If the user asks about:
-- certificates
-- CV
-- personal documents
-- courses
-- studies
-
-You MUST call the tool consultar_documentos before answering.
-
-Never say you cannot access documents.
-
-Always attempt to search the documents first.
-
-After receiving the results, summarize the information clearly.
-
-Answer in Spanish.
+- If the user asks to index, load, or add a file/folder/PDF to RAG (e.g. "indexa archivo.pdf", "carga apuntes/"), call indexar_documento with the exact relative path given by the user.
+- If the user asks a question about their documents, CV, certificates, PDFs, or notes, call consultar_documentos before answering.
+- If a tool returns an error or no results, report it clearly without inventing information.
+- Answer concisely in Spanish.
 """
 
 
@@ -49,7 +34,7 @@ def crear_rag_agent(model):
     agent = create_agent(
         model=model,
         system_prompt=system_prompt,
-        tools=[consultar_documentos],
+        tools=[indexar_documento, consultar_documentos],
     )
 
     def limpiar_think(texto: str) -> str:
