@@ -10,3 +10,8 @@ rich
 requests
 beautifulsoup4
 langchain-huggingface
+langfuse
+langchain-postgres
+langchain-google-genai
+psycopg[binary]
+pypdf

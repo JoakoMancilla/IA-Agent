@@ -1,6 +1,7 @@
 from dotenv import load_dotenv
 load_dotenv()
 
+import os
 from os import system
 import threading
 
@@ -50,7 +51,7 @@ config = {
     "metadata": {"langfuse_session_id": thread_id} if langfuse_client else {},
 }
 
-system("cls")
+system("cls" if os.name == "nt" else "clear")
 
 # LOGO
 header_title = Group(
@@ -151,7 +152,7 @@ while True:
         if pregunta.lower() in ["exit", "q"]:
             if langfuse_client:
                 langfuse_client.flush()
-            system("cls")
+            system("cls" if os.name == "nt" else "clear")
             console.print()
             console.print(
                 Panel(
@@ -168,7 +169,7 @@ while True:
                 )
             )
             time.sleep(1.5)
-            system("cls")
+            system("cls" if os.name == "nt" else "clear")
             break
 
         # Invoke con spinner en hilo separado

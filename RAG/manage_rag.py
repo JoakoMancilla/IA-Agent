@@ -61,7 +61,7 @@ def conectar_vector_store():
         connection=DATABASE_URL,
         use_jsonb=True,
     )
-    system("cls")
+    system("cls" if os.name == "nt" else "clear")
     console.print("[green]✓ Vector Store conectado[/green]")
 
 
@@ -87,7 +87,7 @@ def inicializar_rag(rutas: list[str]):
 
     global _vector_store
 
-    system("cls")
+    system("cls" if os.name == "nt" else "clear")
 
     console.print(Align.center(Text("⚙ Inicializando Sistema RAG en PostgreSQL...", style="dim")))
 

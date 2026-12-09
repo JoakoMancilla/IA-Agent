@@ -1,5 +1,5 @@
 from langchain.tools import tool
-from rag.manage_rag import conectar_vector_store, get_vector_store
+from RAG.manage_rag import conectar_vector_store, get_vector_store
 from tool_log import log_tool
 
 
