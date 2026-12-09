@@ -40,6 +40,7 @@ def crear_grafo():
     model = ChatOpenRouter(
         model="meta/muse-ember-1.1:free",
         temperature=0,
+        max_retries=2,
     )
 
     # Instanciamos los nodos

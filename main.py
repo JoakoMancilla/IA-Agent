@@ -173,22 +173,29 @@ while True:
             break
 
         # Invoke con spinner en hilo separado
-        state = {"resultado": None}
+        state = {"resultado": None, "error": None}
         done  = threading.Event()
 
         def invoke():
-            state["resultado"] = grafo.invoke(
-                {"messages": [HumanMessage(content=pregunta)]},
-                config=config,
-            )
-            done.set()
+            try:
+                state["resultado"] = grafo.invoke(
+                    {"messages": [HumanMessage(content=pregunta)]},
+                    config=config,
+                )
+            except Exception as exc:
+                state["error"] = exc
+            finally:
+                done.set()
 
         t = threading.Thread(target=invoke, daemon=True)
         t.start()
         thinking_spinner(done)
 
-        # Recoge los mensajes de tools acumulados durante el invoke
+        # Recoge los mensajes de tools acumulados (también limpia en caso de error)
         tool_logs = flush_tools()
+
+        if state["error"] is not None:
+            raise state["error"]
 
         respuesta = state["resultado"]["messages"][-1].content
         type_panel(respuesta, 0.008, tool_logs=tool_logs)
@@ -196,20 +203,24 @@ while True:
         console.print()
 
     except Exception as e:
-        error_msg = str(e)
+        err_name = type(e).__name__
+        err_text = f"{err_name}: {e}".lower()
 
-        if "RESOURCE_EXHAUSTED" in error_msg:
-            console.print(
-                Align.center(
-                    Text("⚙ ERROR: Límite de requests alcanzado", style="bold red")
-                )
-            )
-            print("")
+        if any(k in err_text for k in ("toomanyrequests", "429", "rate limit", "resource_exhausted")):
+            msg = "Límite de peticiones alcanzado (429) en OpenRouter. Espera unos segundos e intenta de nuevo."
+        elif any(k in err_text for k in ("unauthorized", "401", "402", "insufficient credits", "api key")):
+            msg = "Error de autenticación o créditos con OpenRouter. Revisa tu OPENROUTER_API_KEY en .env."
+        elif any(k in err_text for k in ("timeout", "connection", "network")):
+            msg = "Error de conexión o timeout con el proveedor. Intenta nuevamente."
         else:
-            print(f"ERROR: {error_msg}")
-            console.print(
-                Align.center(
-                    Text(f"ERROR: {error_msg}", style="bold red")
-                )
+            msg = f"{err_name}: {str(e).splitlines()[0]}"
+
+        console.print(
+            Panel(
+                Text(f"✘  {msg}", style="bold red"),
+                title="[bold red]Error[/bold red]",
+                border_style="#E1452B",
+                padding=(0, 2),
             )
-            print("")
+        )
+        console.print()
