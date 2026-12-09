@@ -43,6 +43,9 @@ def conectar_vector_store():
     """
     global _vector_store
 
+    if not (os.getenv("GOOGLE_API_KEY") or os.getenv("GEMINI_API_KEY")):
+        return
+
     #Modelo de embedding principal: gemini
     embeddings = GoogleGenerativeAIEmbeddings(
         model="models/gemini-embedding-001"
