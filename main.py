@@ -18,11 +18,9 @@ from rich.live import Live
 import time
 import uuid
 
-from langfuse import get_client
-from langfuse.langchain import CallbackHandler
-
+from agent import langfuse_enabled
 from graph.graph_manage import crear_grafo
-from tool_log import flush_tools  
+from tool_log import flush_tools
 
 console = Console()
 
@@ -33,8 +31,13 @@ COLOR_BG   = "#f6f5fd"
 COLOR_DIM  = "#6d6a85"
 
 
-langfuse_handler = CallbackHandler()
-langfuse_client = get_client()
+langfuse_client = None
+callbacks = []
+if langfuse_enabled():
+    from langfuse import get_client
+    from langfuse.langchain import CallbackHandler
+    callbacks = [CallbackHandler()]
+    langfuse_client = get_client()
 
 grafo = crear_grafo()
 
@@ -43,10 +46,8 @@ thread_id = str(uuid.uuid4())
 config = {
     "configurable": {"thread_id": thread_id},
     "recursion_limit": 8,
-    "callbacks": [langfuse_handler],
-    "metadata": {
-        "langfuse_session_id": thread_id
-    }
+    "callbacks": callbacks,
+    "metadata": {"langfuse_session_id": thread_id} if langfuse_client else {},
 }
 
 system("cls")
@@ -148,7 +149,8 @@ while True:
         )
         print(" ")
         if pregunta.lower() in ["exit", "q"]:
-            langfuse_client.flush()
+            if langfuse_client:
+                langfuse_client.flush()
             system("cls")
             console.print()
             console.print(

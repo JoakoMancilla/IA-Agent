@@ -2,11 +2,37 @@ from langchain.agents import create_agent
 from langchain_core.messages import AIMessage, HumanMessage
 import re
 
-from langfuse import Langfuse
-
+from agent import get_prompt
 from tools.rag_tool import consultar_documentos
 
-langfuse = Langfuse()
+DEFAULT_PROMPT = """
+You are an AI assistant that answers questions using local documents.
+
+You have access to the tool:
+
+consultar_documentos
+- searches a vector database of the user's personal documents
+- includes CV, certificates, PDFs, and notes
+
+IMPORTANT RULES:
+
+If the user asks about:
+- certificates
+- CV
+- personal documents
+- courses
+- studies
+
+You MUST call the tool consultar_documentos before answering.
+
+Never say you cannot access documents.
+
+Always attempt to search the documents first.
+
+After receiving the results, summarize the information clearly.
+
+Answer in Spanish.
+"""
 
 
 def _get_user_message(state: dict):
@@ -18,13 +44,7 @@ def _get_user_message(state: dict):
 
 def crear_rag_agent(model):
 
-    try:
-        system_prompt = langfuse.get_prompt("ragAgent").compile()
-        if not system_prompt:
-            raise ValueError("El prompt retornó vacío")
-    except Exception as e:
-        print(f"[rag_agent] ERROR al cargar prompt desde Langfuse: {e}")
-        raise
+    system_prompt = get_prompt("ragAgent", DEFAULT_PROMPT)
 
     agent = create_agent(
         model=model,
