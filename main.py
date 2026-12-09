@@ -67,8 +67,8 @@ header_title = Group(
     Align.center(
         Text.assemble(
             ("Powered by: ", "#f6f5fd"),
-            ("Fireworks AI", f"bold {COLOR_SOFT}"),
-            (" ⦣V∠", COLOR_MAIN),
+            ("OpenRouter", f"bold {COLOR_SOFT}"),
+            (" ⤮", COLOR_MAIN),
         )
     ),
 
