@@ -1,0 +1,13 @@
+.git
+.gitignore
+.env
+.env.example
+venv
+.venv
+__pycache__
+*.pyc
+*.pyo
+workspace
+experiments
+docs
+README.md

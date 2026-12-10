@@ -3,6 +3,12 @@ services:
     build: .
     env_file:
       - .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://postgres:7567@db:5432/postgres
+      TERM: xterm-256color
+      COLORTERM: truecolor
+    volumes:
+      - ./workspace:/app/workspace
     depends_on:
       db:
         condition: service_healthy

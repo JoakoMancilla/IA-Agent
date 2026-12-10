@@ -2,11 +2,22 @@ from langchain.agents import create_agent
 from langchain_core.messages import AIMessage, HumanMessage
 import re
 
-from langfuse import Langfuse
+from agent import get_prompt
+from tools.rag_tool import consultar_documentos, indexar_documento
 
-from tools.rag_tool import consultar_documentos
+DEFAULT_PROMPT = """
+You are an AI assistant that manages and searches indexed documents using a vector database (RAG).
 
-langfuse = Langfuse()
+You have TWO tools:
+- indexar_documento(ruta): indexes a file or folder inside the workspace into the vector database.
+- consultar_documentos(query): searches previously indexed documents.
+
+IMPORTANT RULES:
+- If the user asks to index, load, or add a file/folder/PDF to RAG (e.g. "indexa archivo.pdf", "carga apuntes/"), call indexar_documento with the exact relative path given by the user.
+- If the user asks a question about their documents, CV, certificates, PDFs, or notes, call consultar_documentos before answering.
+- If a tool returns an error or no results, report it clearly without inventing information.
+- Answer concisely in Spanish.
+"""
 
 
 def _get_user_message(state: dict):
@@ -18,18 +29,12 @@ def _get_user_message(state: dict):
 
 def crear_rag_agent(model):
 
-    try:
-        system_prompt = langfuse.get_prompt("ragAgent").compile()
-        if not system_prompt:
-            raise ValueError("El prompt retornó vacío")
-    except Exception as e:
-        print(f"[rag_agent] ERROR al cargar prompt desde Langfuse: {e}")
-        raise
+    system_prompt = get_prompt("ragAgent", DEFAULT_PROMPT)
 
     agent = create_agent(
         model=model,
         system_prompt=system_prompt,
-        tools=[consultar_documentos],
+        tools=[indexar_documento, consultar_documentos],
     )
 
     def limpiar_think(texto: str) -> str:

@@ -1,10 +1,11 @@
+import os
 from pathlib import Path
 from langchain.tools import tool
 from tool_log import log_tool
 
 
-WORKSPACE_ROOT = Path("C:/Joaquin/5.Personal").resolve()
-WORKSPACE_ROOT.mkdir(exist_ok=True)
+WORKSPACE_ROOT = Path(os.getenv("WORKSPACE_ROOT", "./workspace")).resolve()
+WORKSPACE_ROOT.mkdir(parents=True, exist_ok=True)
 
 
 def _resolver_path(ruta: str) -> Path:

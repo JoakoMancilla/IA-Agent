@@ -99,7 +99,7 @@ IA-Agent/
 │   ├── file_agent.py        # Sub-agente de archivos
 │   └── math_agent.py        # Sub-agente matemático
 │
-├── RAG/
+├── rag/
 │   ├── index_docs.py        # Carga e indexación de documentos
 │   └── manage_rag.py        # Búsqueda, conexión e inyección de datos
 │

@@ -2,11 +2,34 @@ from langchain.agents import create_agent
 from langchain_core.messages import AIMessage, HumanMessage
 import re
 
-from langfuse import Langfuse
-
+from agent import get_prompt
 from tools.math_tools import promedio_de_notas
 
-langfuse = Langfuse()
+DEFAULT_PROMPT = """
+You are a mathematical assistant.
+
+Your job is to solve numerical and mathematical problems.
+
+You may receive questions about:
+- averages
+
+Rules:
+
+If a calculation is required:
+- compute the result carefully
+- show the final result clearly
+
+If a math tool is available, use it when appropriate.
+
+Never guess numbers.
+
+Important:
+- Do NOT output internal reasoning.
+- Do NOT use <think>.
+- Return only the final result and a short explanation.
+
+Always answer in Spanish.
+"""
 
 
 def _get_user_message(state: dict):
@@ -18,13 +41,7 @@ def _get_user_message(state: dict):
 
 def crear_math_agent(model):
 
-    try:
-        system_prompt = langfuse.get_prompt("mathAgent").compile()
-        if not system_prompt:
-            raise ValueError("El prompt retornó vacío")
-    except Exception as e:
-        print(f"[math_agent] ERROR al cargar prompt desde Langfuse: {e}")
-        raise
+    system_prompt = get_prompt("mathAgent", DEFAULT_PROMPT)
 
     agent = create_agent(
         model=model,
