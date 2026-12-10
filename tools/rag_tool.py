@@ -1,6 +1,6 @@
 from langchain.tools import tool
 
-from RAG.manage_rag import EXTENSIONES_PERMITIDAS, get_vector_store, indexar_ruta
+from rag.manage_rag import EXTENSIONES_PERMITIDAS, get_vector_store, indexar_ruta
 from tool_log import log_tool
 from tools.file_tools import _resolver_path
 

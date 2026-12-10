@@ -80,7 +80,7 @@ def mostrar_resultado(err):
         )
         console.print()
         time.sleep(1.2)
-        system("cls")
+        system("cls" if os.name == "nt" else "clear")
 
 # ── LÓGICA ────────────────────────────────────────────────────────────────────
 def ejecutar_indexacion():
@@ -90,7 +90,7 @@ def ejecutar_indexacion():
 
     def worker():
         try:
-            from RAG.manage_rag import inicializar_rag
+            from rag.manage_rag import inicializar_rag
             inicializar_rag(RUTAS)
         except Exception as e:
             result["err"] = e
@@ -128,14 +128,14 @@ def pedir_confirmacion():
 
 # ── MAIN ──────────────────────────────────────────────────────────────────────
 def main():
-    system("cls")
+    system("cls" if os.name == "nt" else "clear")
     mostrar_header()
     mostrar_rutas()
 
     accion = pedir_confirmacion()
 
     if accion == "salir":
-        system("cls")
+        system("cls" if os.name == "nt" else "clear")
         console.print()
         console.print(
             Panel(
@@ -147,7 +147,7 @@ def main():
         )
         console.print()
         time.sleep(0.8)
-        system("cls")
+        system("cls" if os.name == "nt" else "clear")
         return
 
     console.print()

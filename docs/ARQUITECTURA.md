@@ -11,7 +11,7 @@
 | Orquestación | LangGraph (`StateGraph`, `InMemorySaver`) | [`graph/graph_manage.py`](../graph/graph_manage.py) |
 | Framework / Tools | LangChain (`create_agent`, `@tool`) | `agent/*.py`, `tools/*.py` |
 | Proveedor LLM | OpenRouter (`ChatOpenRouter`, `meta/muse-ember-1.1:free`) | [`graph/graph_manage.py`](../graph/graph_manage.py) |
-| RAG / Vector Store | PostgreSQL 16 + `pgvector` + OpenRouter Embeddings (`nvidia/nemotron-3.5-embed-1b:free`) | [`RAG/manage_rag.py`](../RAG/manage_rag.py) |
+| RAG / Vector Store | PostgreSQL 16 + `pgvector` + OpenRouter Embeddings (`nvidia/nemotron-3.5-embed-1b:free`) | [`rag/manage_rag.py`](../rag/manage_rag.py) |
 | Observabilidad / Prompts | Langfuse (opcional, con fallback a prompts locales) | [`agent/__init__.py`](../agent/__init__.py) |
 | Interfaz CLI | Rich (TrueColor, spinner en hilo, live panel) | [`main.py`](../main.py) |
 | Infraestructura | Docker + Docker Compose | [`Dockerfile`](../Dockerfile), [`docker-compose.yml`](../docker-compose.yml) |
