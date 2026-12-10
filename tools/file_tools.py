@@ -1,6 +1,7 @@
 import os
 from pathlib import Path
 from langchain.tools import tool
+from agent.guardrails import envolver_datos_externos
 from tool_log import log_tool
 
 
@@ -80,11 +81,11 @@ def leer_archivo(ruta_archivo: str) -> str:
     Parámetro: ruta_archivo (ruta relativa dentro del workspace).
     Ejemplo: leer_archivo("main.py")
              leer_archivo("src/utils.py")
-    Solo permite leer archivos de texto (.py, .txt, .md, .json, .csv, .yaml, .env, .toml).
+    Solo permite leer archivos de texto (.py, .txt, .md, .json, .csv, .yaml, .yml, .toml).
     """
     log_tool(f"⚙ TOOL: leer_archivo ejecutado → {ruta_archivo}")
 
-    EXTENSIONES_PERMITIDAS = {".py", ".txt", ".md", ".json", ".csv", ".yaml", ".yml", ".toml", ".env"}
+    EXTENSIONES_PERMITIDAS = {".py", ".txt", ".md", ".json", ".csv", ".yaml", ".yml", ".toml"}
 
     try:
         archivo = _resolver_path(ruta_archivo)
@@ -117,7 +118,7 @@ def leer_archivo(ruta_archivo: str) -> str:
     if len(contenido) > 6000:
         contenido = contenido[:6000] + "\n\n[... contenido truncado a 6000 caracteres ...]"
 
-    return f"--- {ruta_archivo} ---\n\n{contenido}"
+    return envolver_datos_externos(contenido, origen=ruta_archivo)
 
 
 # ─────────────────────────────────────────

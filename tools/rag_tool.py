@@ -1,5 +1,6 @@
 from langchain.tools import tool
 
+from agent.guardrails import envolver_datos_externos
 from rag.manage_rag import EXTENSIONES_PERMITIDAS, get_vector_store, indexar_ruta
 from tool_log import log_tool
 from tools.file_tools import _resolver_path
@@ -59,4 +60,4 @@ def consultar_documentos(query: str) -> str:
         etiqueta = f"{fuente} (pág. {pagina + 1})" if isinstance(pagina, int) else fuente
         partes.append(f"--- Fuente: {etiqueta} ---\n{doc.page_content}")
 
-    return "\n\n".join(partes)
+    return envolver_datos_externos("\n\n".join(partes), origen="rag")

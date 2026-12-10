@@ -7,6 +7,7 @@ from langchain_core.messages import BaseMessage
 from langgraph.graph import StateGraph, START, END
 from langgraph.checkpoint.memory import InMemorySaver
 
+from agent.guardrails import AgentPolicy
 from agent.supervisor import crear_supervisor
 from agent.rag_agent import crear_rag_agent
 from agent.math_agent import crear_math_agent
@@ -35,7 +36,7 @@ class AgentState(TypedDict):
     step: int
 
 
-def crear_grafo():
+def crear_grafo(policy: AgentPolicy | None = None):
 
     model = ChatOpenRouter(
         model="meta/muse-ember-1.1:free",
@@ -44,7 +45,7 @@ def crear_grafo():
     )
 
     # Instanciamos los nodos
-    supervisor_node = crear_supervisor(model)
+    supervisor_node = crear_supervisor(model, policy=policy)
     rag_node        = crear_rag_agent(model)
     math_node       = crear_math_agent(model)
     web_node        = crear_web_agent(model)
